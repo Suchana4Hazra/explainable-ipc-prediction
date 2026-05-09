@@ -1,0 +1,174 @@
+[
+  {
+    "id": "FIR_001",
+    "narrative": "The accused forcefully snatched a gold chain from the complainant while she was walking on the road. He threatened her with a knife and said he would harm her if she raised an alarm.",
+    "ipc_sections": [
+      "379",
+      "392",
+      "506"
+    ],
+    "court": "Delhi HC",
+    "year": 2021,
+    "outcome": "Convicted under 392 and 506"
+  },
+  {
+    "id": "FIR_002",
+    "narrative": "The accused broke into the complainant's house at night through the rear window and stole cash and gold ornaments. He was caught while escaping.",
+    "ipc_sections": [
+      "380",
+      "454",
+      "457"
+    ],
+    "court": "Bombay HC",
+    "year": 2022,
+    "outcome": "Convicted under 380 and 457"
+  },
+  {
+    "id": "FIR_003",
+    "narrative": "The accused attacked the victim with an iron rod on the head causing multiple fractures. The victim was hospitalised for 3 weeks. The attack was premeditated.",
+    "ipc_sections": [
+      "307",
+      "324",
+      "325"
+    ],
+    "court": "Allahabad HC",
+    "year": 2022,
+    "outcome": "Convicted under 325 and 307"
+  },
+  {
+    "id": "FIR_004",
+    "narrative": "A group of three men kidnapped a 12-year-old boy from outside his school and demanded five lakh rupees from the parents as ransom, threatening to harm the child.",
+    "ipc_sections": [
+      "363",
+      "364A",
+      "342"
+    ],
+    "court": "Supreme Court",
+    "year": 2022,
+    "outcome": "Convicted under 363 and 364A"
+  },
+  {
+    "id": "FIR_005",
+    "narrative": "The accused followed the complainant daily to her office, sent obscene messages repeatedly, made lewd gestures and touched her inappropriately without consent on multiple occasions.",
+    "ipc_sections": [
+      "354A",
+      "354D",
+      "509"
+    ],
+    "court": "Delhi HC",
+    "year": 2023,
+    "outcome": "Convicted under 354A and 354D"
+  },
+  {
+    "id": "FIR_006",
+    "narrative": "The accused husband and his family members subjected the wife to severe cruelty and demanded dowry. She was beaten regularly and threatened that she would be killed if she did not bring more money.",
+    "ipc_sections": [
+      "498A",
+      "506",
+      "323"
+    ],
+    "court": "Patna HC",
+    "year": 2021,
+    "outcome": "Convicted under 498A and 506"
+  },
+  {
+    "id": "FIR_007",
+    "narrative": "The accused cheated the complainant by posing as a government officer and collected money promising a job. He disappeared after collecting over two lakh rupees.",
+    "ipc_sections": [
+      "420",
+      "506"
+    ],
+    "court": "Madras HC",
+    "year": 2022,
+    "outcome": "Convicted under 420"
+  },
+  {
+    "id": "FIR_008",
+    "narrative": "Five armed men entered the complainant's shop in broad daylight and robbed all the cash at gunpoint. They threatened to shoot anyone who moved.",
+    "ipc_sections": [
+      "392",
+      "395",
+      "506"
+    ],
+    "court": "Bombay HC",
+    "year": 2023,
+    "outcome": "Convicted under 395 and 506"
+  },
+  {
+    "id": "FIR_009",
+    "narrative": "The accused entered the house without permission and locked the complainant in a room, preventing her from going out or calling for help for several hours.",
+    "ipc_sections": [
+      "342",
+      "447",
+      "506"
+    ],
+    "court": "Karnataka HC",
+    "year": 2021,
+    "outcome": "Convicted under 342 and 447"
+  },
+  {
+    "id": "FIR_010",
+    "narrative": "The accused stabbed the victim multiple times with a knife in the abdomen. The victim barely survived after emergency surgery. There was a prior dispute between them.",
+    "ipc_sections": [
+      "307",
+      "324",
+      "506"
+    ],
+    "court": "Delhi HC",
+    "year": 2022,
+    "outcome": "Convicted under 307"
+  },
+  {
+    "id": "FIR_011",
+    "narrative": "The complainant's mobile phone was picked from his pocket while travelling in a crowded bus. He noticed it missing only after reaching his destination.",
+    "ipc_sections": [
+      "379"
+    ],
+    "court": "Magistrate Court Mumbai",
+    "year": 2023,
+    "outcome": "Convicted under 379"
+  },
+  {
+    "id": "FIR_012",
+    "narrative": "The accused sent threatening messages to the complainant saying he would burn down his house and kill his family if the business dispute was not resolved in his favour.",
+    "ipc_sections": [
+      "506"
+    ],
+    "court": "Punjab HC",
+    "year": 2021,
+    "outcome": "Convicted under 506"
+  },
+  {
+    "id": "FIR_013",
+    "narrative": "The accused sexually assaulted the woman after following her into a dark alley. She was held by force and could not escape despite screaming for help.",
+    "ipc_sections": [
+      "376",
+      "354",
+      "506"
+    ],
+    "court": "Supreme Court",
+    "year": 2023,
+    "outcome": "Convicted under 376"
+  },
+  {
+    "id": "FIR_014",
+    "narrative": "The accused entered the neighbor's compound without permission at midnight and was found attempting to open the back door. He fled when confronted.",
+    "ipc_sections": [
+      "447",
+      "454"
+    ],
+    "court": "Magistrate Court Delhi",
+    "year": 2022,
+    "outcome": "Convicted under 447"
+  },
+  {
+    "id": "FIR_015",
+    "narrative": "The accused punched and kicked the victim during an argument outside a shop causing minor injuries. The victim required first aid treatment.",
+    "ipc_sections": [
+      "323"
+    ],
+    "court": "Magistrate Court Kolkata",
+    "year": 2022,
+    "outcome": "Convicted under 323"
+  }
+]
