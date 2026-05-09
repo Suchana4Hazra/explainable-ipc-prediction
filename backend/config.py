@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).parent / ".env", override=True)
 
 # ── Paths ──────────────────────────────────────────────────────────────
 BASE_DIR = Path(__file__).parent
@@ -39,11 +39,13 @@ LLM_PROVIDER         = os.getenv("LLM_PROVIDER", "mock")   # anthropic | ollama 
 LLM_MODEL            = os.getenv("LLM_MODEL", "claude-haiku-4-5-20251001")
 ANTHROPIC_API_KEY    = os.getenv("ANTHROPIC_API_KEY", "")
 HUGGINGFACE_API_KEY  = os.getenv("HUGGINGFACE_API_KEY", "")
+HF_TOKEN             = os.getenv("HF_TOKEN", "")
 HUGGINGFACE_PROVIDER = os.getenv("HUGGINGFACE_PROVIDER", "auto")
 OLLAMA_BASE_URL      = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL         = os.getenv("OLLAMA_MODEL", "mistral")
 LLM_MAX_TOKENS       = int(os.getenv("LLM_MAX_TOKENS", "220"))
-LLM_TIMEOUT_SECONDS  = float(os.getenv("LLM_TIMEOUT_SECONDS", "20"))
+LLM_TIMEOUT_SECONDS  = float(os.getenv("LLM_TIMEOUT_SECONDS", "60"))
+ALLOW_MOCK_FALLBACK  = os.getenv("ALLOW_MOCK_FALLBACK", "false").lower() == "true"
 
 # ── Server ─────────────────────────────────────────────────────────────
 HOST                = os.getenv("HOST", "0.0.0.0")

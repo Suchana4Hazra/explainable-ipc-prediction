@@ -11,6 +11,7 @@ The explanation is RAG-grounded — the LLM only reasons about sections
 that were retrieved + predicted, reducing hallucination risk.
 """
 
+import os
 import re
 from typing import List, Dict, Any
 from loguru import logger
@@ -18,9 +19,10 @@ from loguru import logger
 from ..config import (
     LLM_PROVIDER, LLM_MODEL,
     ANTHROPIC_API_KEY,
-    HUGGINGFACE_API_KEY,
+    HUGGINGFACE_API_KEY, HF_TOKEN,
     HUGGINGFACE_PROVIDER,
-    OLLAMA_BASE_URL, OLLAMA_MODEL, LLM_MAX_TOKENS, LLM_TIMEOUT_SECONDS
+    OLLAMA_BASE_URL, OLLAMA_MODEL, LLM_MAX_TOKENS, LLM_TIMEOUT_SECONDS,
+    ALLOW_MOCK_FALLBACK
 )
 
 
@@ -133,9 +135,24 @@ class OllamaExplainer:
 
 
 class HuggingFaceExplainer:
-    """Uses the hosted Hugging Face Inference API."""
+    """Uses Hugging Face hosted inference when supported, else runs the model locally."""
 
     def __init__(self):
+        self._http_client = None
+        self._local_model = None
+        self._local_tokenizer = None
+        self._mode = "local" if HUGGINGFACE_PROVIDER == "local" else "hosted"
+
+        # Expose auth to libraries that read token directly from env.
+        auth_token = HF_TOKEN or HUGGINGFACE_API_KEY
+        if auth_token:
+            os.environ.setdefault("HF_TOKEN", auth_token)
+            os.environ.setdefault("HUGGINGFACEHUB_API_TOKEN", auth_token)
+
+        if self._mode == "local":
+            self._load_local_model()
+            return
+
         if not HUGGINGFACE_API_KEY:
             raise ValueError("HUGGINGFACE_API_KEY not set in .env")
         try:
@@ -143,7 +160,7 @@ class HuggingFaceExplainer:
             from huggingface_hub.errors import HfHubHTTPError
 
             self._http_error_cls = HfHubHTTPError
-            self._client = InferenceClient(
+            self._http_client = InferenceClient(
                 api_key=HUGGINGFACE_API_KEY,
                 provider=HUGGINGFACE_PROVIDER,
                 timeout=LLM_TIMEOUT_SECONDS,
@@ -153,9 +170,77 @@ class HuggingFaceExplainer:
                 "huggingface_hub package not installed. Run: pip install huggingface_hub"
             )
 
-    def explain(self, prompt: str) -> str:
+    def _load_local_model(self):
         try:
-            response = self._client.chat_completion(
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+        except ImportError as exc:
+            raise RuntimeError(
+                "Local Hugging Face execution requires transformers and torch."
+            ) from exc
+
+        auth_token = HF_TOKEN or HUGGINGFACE_API_KEY or None
+        logger.info(f"Loading local Hugging Face model: {LLM_MODEL}")
+        self._local_tokenizer = AutoTokenizer.from_pretrained(LLM_MODEL, token=auth_token)
+        self._local_model = AutoModelForCausalLM.from_pretrained(
+            LLM_MODEL,
+            token=auth_token,
+            torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
+        )
+        self._device = "cuda" if torch.cuda.is_available() else "cpu"
+        self._local_model.to(self._device)
+        self._local_model.eval()
+
+        if self._local_tokenizer.pad_token is None:
+            self._local_tokenizer.pad_token = self._local_tokenizer.eos_token
+
+        self._mode = "local"
+        logger.info(f"Local Hugging Face model ready on {self._device}: {LLM_MODEL}")
+
+    def _explain_local(self, prompt: str) -> str:
+        import torch
+
+        if self._local_model is None or self._local_tokenizer is None:
+            self._load_local_model()
+
+        messages = build_chat_messages(prompt)
+        model_inputs = self._local_tokenizer.apply_chat_template(
+            messages,
+            tokenize=True,
+            add_generation_prompt=True,
+            return_tensors="pt",
+            return_dict=True,
+        )
+
+        if hasattr(model_inputs, "to"):
+            model_inputs = model_inputs.to(self._device)
+
+        input_ids = model_inputs["input_ids"]
+        attention_mask = model_inputs.get("attention_mask")
+        if attention_mask is None:
+            attention_mask = torch.ones_like(input_ids)
+
+        with torch.no_grad():
+            generated = self._local_model.generate(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                max_new_tokens=LLM_MAX_TOKENS,
+                do_sample=False,
+                temperature=None,
+                pad_token_id=self._local_tokenizer.pad_token_id,
+                eos_token_id=self._local_tokenizer.eos_token_id,
+            )
+
+        prompt_length = input_ids.shape[-1]
+        output_tokens = generated[0][prompt_length:]
+        return self._local_tokenizer.decode(output_tokens, skip_special_tokens=True).strip()
+
+    def explain(self, prompt: str) -> str:
+        if self._mode == "local":
+            return self._explain_local(prompt)
+
+        try:
+            response = self._http_client.chat_completion(
                 model=LLM_MODEL,
                 messages=build_chat_messages(prompt),
                 max_tokens=LLM_MAX_TOKENS,
@@ -164,12 +249,19 @@ class HuggingFaceExplainer:
             return response.choices[0].message.content.strip()
         except self._http_error_cls as exc:
             message = str(exc)
+            if "model_not_supported" in message or "not supported by any provider" in message:
+                logger.warning(
+                    "Hosted Hugging Face provider does not support this model; "
+                    f"switching to local transformers execution for {LLM_MODEL}."
+                )
+                self._load_local_model()
+                return self._explain_local(prompt)
             if "403 Forbidden" in message and "Inference Providers" in message:
                 raise RuntimeError(
                     "Hugging Face token lacks Inference Providers permission for the "
                     f"selected model/provider ({LLM_MODEL} via {HUGGINGFACE_PROVIDER}). "
                     "Update the token scopes, use a supported serverless model, "
-                    "or switch LLM_PROVIDER to mock/ollama."
+                    "or set HUGGINGFACE_PROVIDER=local."
                 ) from exc
             raise
 
@@ -274,18 +366,30 @@ class ExplainerService:
         elif LLM_PROVIDER == "huggingface":
             try:
                 self._provider = HuggingFaceExplainer()
-                self._model_name = f"huggingface:{LLM_MODEL}@{HUGGINGFACE_PROVIDER}"
-                logger.info(
-                    "Using Hugging Face Inference API "
-                    f"({LLM_MODEL} via {HUGGINGFACE_PROVIDER}) for explanations."
-                )
+                resolved_provider = getattr(self._provider, "_mode", HUGGINGFACE_PROVIDER)
+                self._model_name = f"huggingface:{LLM_MODEL}@{resolved_provider}"
+                if resolved_provider == "local":
+                    logger.info(
+                        f"Using local Hugging Face transformers execution for {LLM_MODEL}."
+                    )
+                else:
+                    logger.info(
+                        "Using Hugging Face Inference API "
+                        f"({LLM_MODEL} via {HUGGINGFACE_PROVIDER}) for explanations."
+                    )
             except Exception as e:
-                logger.warning(f"Hugging Face init failed ({e}), falling back to mock.")
+                logger.warning(f"Hugging Face init failed ({e}).")
 
         if self._provider is None:
-            self._provider = self._fallback
-            self._model_name = "mock"
-            logger.info("Using mock (rule-based) explainer.")
+            if LLM_PROVIDER == "mock" or ALLOW_MOCK_FALLBACK:
+                self._provider = self._fallback
+                self._model_name = "mock"
+                logger.info("Using mock (rule-based) explainer.")
+            else:
+                raise RuntimeError(
+                    f"Failed to initialize explainer provider '{LLM_PROVIDER}'. "
+                    "Set ALLOW_MOCK_FALLBACK=true to allow mock fallback."
+                )
 
     def explain(
         self,
@@ -323,12 +427,17 @@ class ExplainerService:
         try:
             full_text = self._provider.explain(prompt)
         except Exception as exc:
-            logger.warning(
-                "Explanation provider failed; falling back to mock. "
-                f"provider={self._model_name} error={exc}"
-            )
-            full_text = self._fallback.explain(prompt)
-            model_used = "mock-fallback"
+            if LLM_PROVIDER == "mock" or ALLOW_MOCK_FALLBACK:
+                logger.warning(
+                    "Explanation provider failed; falling back to mock. "
+                    f"provider={self._model_name} error={exc}"
+                )
+                full_text = self._fallback.explain(prompt)
+                model_used = "mock-fallback"
+            else:
+                raise RuntimeError(
+                    f"Explanation provider failed for {self._model_name}: {exc}"
+                ) from exc
 
         per_section = parse_per_section(full_text, predicted_sections)
 
@@ -338,6 +447,51 @@ class ExplainerService:
         keywords = [w for w in fir_words & explanation_words if len(w) > 4][:10]
 
         # Extract supporting case references
+        supporting = [
+            f"{c.get('court','')}, {c.get('year','')}"
+            for c in similar_cases[:3]
+            if c.get("similarity_score", 0) > 0.5
+        ]
+
+        return {
+            "full_text":            full_text,
+            "per_section":          per_section,
+            "keywords_highlighted": keywords,
+            "supporting_cases":     supporting,
+            "llm_model_used":       model_used,
+        }
+
+    def explain_with_mock_fallback(
+        self,
+        fir_text: str,
+        retrieved_sections: List[Dict],
+        similar_cases: List[Dict],
+        predicted_sections: List[str],
+        model_used: str = "mock-fallback",
+    ) -> Dict[str, Any]:
+        """
+        Generate the same structured explanation payload using the mock explainer.
+        Used when the primary provider times out or explicit fallback is required.
+        """
+        if not predicted_sections:
+            return {
+                "full_text": "No IPC sections were predicted above the threshold.",
+                "per_section": {},
+                "keywords_highlighted": [],
+                "supporting_cases": [],
+                "llm_model_used": model_used,
+            }
+
+        prompt = build_prompt(
+            fir_text, retrieved_sections, similar_cases, predicted_sections
+        )
+        full_text = self._fallback.explain(prompt)
+        per_section = parse_per_section(full_text, predicted_sections)
+
+        fir_words = set(fir_text.lower().split())
+        explanation_words = set(full_text.lower().split())
+        keywords = [w for w in fir_words & explanation_words if len(w) > 4][:10]
+
         supporting = [
             f"{c.get('court','')}, {c.get('year','')}"
             for c in similar_cases[:3]

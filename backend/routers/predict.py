@@ -188,18 +188,15 @@ async def _run_pipeline(request: FIRRequest, include_explanation: bool) -> Predi
             )
         except asyncio.TimeoutError:
             logger.warning(
-                f"Explanation timed out after {LLM_TIMEOUT_SECONDS:.1f}s; continuing without it."
+                f"Explanation timed out after {LLM_TIMEOUT_SECONDS:.1f}s; using mock fallback."
             )
-            raw_explanation = {
-                "full_text": (
-                    "Explanation generation timed out. Run /predict/fast for faster "
-                    "responses, or switch to mock mode for local development."
-                ),
-                "per_section": {},
-                "keywords_highlighted": [],
-                "supporting_cases": [],
-                "llm_model_used": "timeout",
-            }
+            raw_explanation = explainer.explain_with_mock_fallback(
+                fir_text=text,
+                retrieved_sections=[s.__dict__ for s in retrieved_sections],
+                similar_cases=[c.__dict__ for c in similar_cases],
+                predicted_sections=top_sections,
+                model_used="mock-timeout-fallback",
+            )
         logger.info(
             f"LLM explanation complete in {perf_counter() - explanation_start:.2f}s "
             f"using {raw_explanation['llm_model_used']}."
