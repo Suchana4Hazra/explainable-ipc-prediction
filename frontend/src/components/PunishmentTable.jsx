@@ -1,7 +1,12 @@
 export default function PunishmentTable({ punishments }) {
   return (
     <section className="panel panel-punishments">
-      <h2>Punishments</h2>
+      <div className="section-heading">
+        <div>
+          <p className="section-kicker">Sentencing</p>
+          <h2>Punishments</h2>
+        </div>
+      </div>
       {punishments?.length ? (
         <div className="punishment-list">
           {punishments.map((item) => (

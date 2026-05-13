@@ -7,7 +7,12 @@ export default function PredictionResults({ result }) {
 
   return (
     <section className="panel panel-predictions">
-      <h2>Predictions</h2>
+      <div className="section-heading">
+        <div>
+          <p className="section-kicker">Output</p>
+          <h2>Predicted IPC sections</h2>
+        </div>
+      </div>
 
       {result.top_sections.length ? (
         <div className="pill-row" style={{ marginBottom: "16px" }}>

@@ -2,7 +2,12 @@ export default function PipelineSteps({ result, health }) {
   return (
     <section className="pipeline-layout">
       <div className="panel panel-trace panel-compact">
-        <h2>Pipeline Trace</h2>
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">Trace</p>
+            <h2>Pipeline trace</h2>
+          </div>
+        </div>
         <div className="key-value">
           <div className="kv-item">
             <span>Original Length</span>
@@ -37,7 +42,12 @@ export default function PipelineSteps({ result, health }) {
       </div>
 
       <div className="panel panel-context panel-wide">
-        <h2>Retrieved Context</h2>
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">Legal context</p>
+            <h2>Retrieved sections and similar cases</h2>
+          </div>
+        </div>
 
         <div className="section-list">
           {result.retrieved_sections.map((section) => (

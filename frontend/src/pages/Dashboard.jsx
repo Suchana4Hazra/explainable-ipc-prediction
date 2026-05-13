@@ -4,6 +4,9 @@ import PredictionResults from "../components/PredictionResults";
 import PipelineSteps from "../components/PipelineSteps";
 import ExplanationPanel from "../components/ExplanationPanel";
 import PunishmentTable from "../components/PunishmentTable";
+import QuickCaseLibrary from "../components/QuickCaseLibrary";
+import StatusBoard from "../components/StatusBoard";
+import { sampleCases } from "../data/sampleCases";
 import { fetchHealth, runPrediction } from "../services/api";
 
 const SAMPLE_FIR =
@@ -76,10 +79,16 @@ export default function Dashboard() {
     setMode("full");
   }
 
-  const llmLabel = result?.explanation?.llm_model_used || health?.services?.llm || "Not run yet";
-  const predictionCount = result?.top_sections?.length || 0;
+  function handleSelectSample(sample) {
+    setForm((current) => ({
+      ...current,
+      text: sample.text
+    }));
+    setResult(null);
+    setError("");
+  }
+
   const confidenceSummary = result?.confidence_summary || "Run the pipeline to inspect predictions.";
-  const serviceStatus = health?.status === "ok" ? "Ready" : "Checking";
 
   return (
     <div className="page-shell">
@@ -92,24 +101,24 @@ export default function Dashboard() {
             read explanation output without working through raw JSON responses.
           </p>
           <div className="hero-inline">
-            <span className="hero-badge">Fast triage</span>
+            <span className="hero-badge">Narrative intake</span>
             <span className="hero-badge">Grounded retrieval</span>
-            <span className="hero-badge">Punishment lookup</span>
+            <span className="hero-badge">Reasoned prediction</span>
           </div>
         </div>
 
         <div className="hero-grid">
           <article className="stat-card">
-            <p className="stat-label">Predicted Sections</p>
-            <p className="stat-value">{predictionCount}</p>
+            <p className="stat-label">Working Mode</p>
+            <p className="stat-value">{mode === "full" ? "Full pipeline" : "Fast pipeline"}</p>
           </article>
           <article className="stat-card">
-            <p className="stat-label">Explanation Engine</p>
-            <p className="stat-value">{llmLabel}</p>
+            <p className="stat-label">Active Threshold</p>
+            <p className="stat-value">{Number(form.threshold).toFixed(2)}</p>
           </article>
           <article className="stat-card">
-            <p className="stat-label">Service Status</p>
-            <p className="stat-value">{serviceStatus}</p>
+            <p className="stat-label">Retrieval Depth</p>
+            <p className="stat-value">Top {form.top_k}</p>
             <p className="stat-subtle">
               {health?.services?.embeddings || "Waiting for backend health check"}
             </p>
@@ -117,21 +126,29 @@ export default function Dashboard() {
         </div>
       </section>
 
+      <StatusBoard health={health} result={result} mode={mode} />
+
       <section className="layout">
-        <div className="panel sticky">
-          <FIRInput
-            form={form}
-            setForm={setForm}
-            mode={mode}
-            setMode={setMode}
-            loading={loading}
-            onSubmit={handleSubmit}
-            onReset={handleReset}
-            error={error}
-          />
+        <div className="left-rail">
+          <div className="panel">
+            <FIRInput
+              form={form}
+              setForm={setForm}
+              mode={mode}
+              setMode={setMode}
+              loading={loading}
+              onSubmit={handleSubmit}
+              onReset={handleReset}
+              error={error}
+            />
+          </div>
+
+          <QuickCaseLibrary cases={sampleCases} onSelect={handleSelectSample} />
         </div>
 
         <div className="result-stack">
+          <QuickCaseLibrary cases={sampleCases} onSelect={handleSelectSample} />
+
           {result ? (
             <>
               <div className="banner">
@@ -144,7 +161,7 @@ export default function Dashboard() {
 
               <PipelineSteps result={result} health={health} />
 
-              <div className="result-grid">
+              <div className="result-grid result-grid-balanced">
                 <PredictionResults result={result} />
                 <ExplanationPanel explanation={result.explanation} />
               </div>

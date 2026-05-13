@@ -7,10 +7,16 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).parent / ".env", override=True)
+BACKEND_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = BACKEND_DIR.parent
+
+# Load backend-local overrides first, then let the project-root .env win.
+# This keeps the IDE-visible root .env as the primary runtime config.
+load_dotenv(BACKEND_DIR / ".env", override=False)
+load_dotenv(PROJECT_ROOT / ".env", override=True)
 
 # ── Paths ──────────────────────────────────────────────────────────────
-BASE_DIR = Path(__file__).parent
+BASE_DIR = BACKEND_DIR
 DATA_DIR = BASE_DIR / "data"
 
 IPC_SECTIONS_PATH   = DATA_DIR / "ipc_sections.json"

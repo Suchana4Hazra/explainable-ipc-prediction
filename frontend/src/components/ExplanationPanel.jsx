@@ -10,7 +10,12 @@ export default function ExplanationPanel({ explanation }) {
   if (!explanation) {
     return (
       <section className="panel panel-explanation">
-        <h2>Explanation</h2>
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">Reasoning</p>
+            <h2>Explanation</h2>
+          </div>
+        </div>
         <p className="muted">
           No explanation payload returned. Run the full pipeline or enable explanation generation.
         </p>
@@ -22,7 +27,12 @@ export default function ExplanationPanel({ explanation }) {
 
   return (
     <section className="panel panel-explanation">
-      <h2>Explanation</h2>
+      <div className="section-heading">
+        <div>
+          <p className="section-kicker">Reasoning</p>
+          <h2>Explanation</h2>
+        </div>
+      </div>
       <p className="footnote">
         Model used: <strong>{explanation.llm_model_used}</strong>
       </p>

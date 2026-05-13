@@ -197,6 +197,23 @@ select {
   align-items: start;
 }
 
+.left-rail,
+.sample-list,
+.status-board {
+  display: grid;
+  gap: 18px;
+}
+
+.status-board {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+
+.status-card h3 {
+  margin: 6px 0 8px;
+  font-size: 1.1rem;
+}
+
 .panel {
   border-radius: var(--radius-xl);
   padding: 20px;
@@ -229,6 +246,23 @@ select {
 .panel h2,
 .panel h3 {
   margin: 0 0 12px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-kicker {
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
 }
 
 .panel-compact {
@@ -444,6 +478,10 @@ select {
   gap: 16px;
 }
 
+.result-grid-balanced {
+  align-items: start;
+}
+
 .pipeline-layout {
   display: grid;
   grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
@@ -511,7 +549,8 @@ select {
 .prediction-list,
 .punishment-list,
 .metrics-grid,
-.supporting-case-grid {
+.supporting-case-grid,
+.sample-list {
   display: grid;
   gap: 12px;
 }
@@ -520,7 +559,8 @@ select {
 .case-card,
 .prediction-card,
 .punishment-card,
-.supporting-case-card {
+.supporting-case-card,
+.sample-card {
   padding: 14px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.84);
@@ -536,9 +576,24 @@ select {
 .case-card:hover,
 .prediction-card:hover,
 .punishment-card:hover,
-.supporting-case-card:hover {
+.supporting-case-card:hover,
+.sample-card:hover {
   transform: translateY(-4px) scale(1.01);
   box-shadow: 0 18px 32px rgba(78, 96, 136, 0.14);
+}
+
+.sample-card {
+  border-color: rgba(212, 138, 45, 0.16);
+  background: linear-gradient(180deg, rgba(255, 252, 246, 0.95), rgba(255, 255, 255, 0.92));
+}
+
+.sample-button {
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+
+.sample-library {
+  order: -1;
 }
 
 .context-card {
@@ -764,6 +819,7 @@ select {
 @media (max-width: 1080px) {
   .hero,
   .layout,
+  .status-board,
   .result-grid,
   .pipeline-layout {
     grid-template-columns: 1fr;
@@ -771,10 +827,6 @@ select {
 
   .hero-card {
     padding: 28px;
-  }
-
-  .sticky {
-    position: static;
   }
 }
 

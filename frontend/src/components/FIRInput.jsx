@@ -17,7 +17,12 @@ export default function FIRInput({
 
   return (
     <form onSubmit={onSubmit}>
-      <h2>Case Input</h2>
+      <div className="section-heading">
+        <div>
+          <p className="section-kicker">Intake</p>
+          <h2>Case input</h2>
+        </div>
+      </div>
       <p className="footnote" style={{ marginBottom: "16px" }}>
         Paste the incident narrative, then choose whether you want a quick prediction pass or the
         full explanation flow.
@@ -92,7 +97,7 @@ export default function FIRInput({
 
       <div className="action-row">
         <button className="primary-button" type="submit" disabled={loading}>
-          {loading ? "Running pipeline..." : "Run prediction"}
+          {loading ? "Generating output..." : "Generate output"}
         </button>
         <button className="secondary-button" type="button" onClick={onReset} disabled={loading}>
           Reset
